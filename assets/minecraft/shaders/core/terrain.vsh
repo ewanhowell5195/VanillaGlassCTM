@@ -200,11 +200,17 @@ int cgLowerBound(CgFace f, int key) {
     return key == cgKey(f.block) ? f.first : cgSearch(f, f.index, key);
 }
 
-bool cgMarked(vec4 sprite) {
+bool cgSpriteCorners(vec4 sprite, out ivec2 lo, out ivec2 hi) {
     vec2 size = vec2(TextureSize);
-    ivec2 lo = ivec2(floor(sprite.xy * size + 0.5));
-    ivec2 hi = ivec2(floor(sprite.zw * size - 0.5));
-    if (any(lessThan(lo, ivec2(0))) || any(greaterThanEqual(hi, TextureSize)) || any(lessThanEqual(hi, lo))) {
+    lo = ivec2(floor(sprite.xy * size + 0.5));
+    hi = ivec2(floor(sprite.zw * size - 0.5));
+    return all(greaterThanEqual(lo, ivec2(0))) && all(lessThan(hi, TextureSize)) && all(greaterThan(hi, lo));
+}
+
+bool cgMarked(vec4 sprite) {
+    ivec2 lo;
+    ivec2 hi;
+    if (!cgSpriteCorners(sprite, lo, hi)) {
         return false;
     }
     float a = round(texelFetch(Sampler0, lo, 0).a * 255.0);
@@ -243,9 +249,22 @@ vec4 cgQuadSprite(int quad, vec2 p0, mat2 plane, out mat2 uvPerPlane) {
     return vec4(min(a, b), max(a, b));
 }
 
-bool cgMatch(CgFace f, ivec3 block, vec4 box, float minOverlap, int start, out int first) {
+// the pane end and cap textures are copies of their glass texture with the same corner texels, so they connect as that glass
+bool cgSameGlass(vec4 a, vec4 b, vec4 tolerance) {
+    if (all(lessThan(abs(a - b), tolerance))) {
+        return true;
+    }
+    ivec2 aLo;
+    ivec2 aHi;
+    ivec2 bLo;
+    ivec2 bHi;
+    return cgSpriteCorners(a, aLo, aHi) && cgSpriteCorners(b, bLo, bHi) && aHi - aLo == bHi - bLo && texelFetch(Sampler0, aLo, 0) == texelFetch(Sampler0, bLo, 0) && texelFetch(Sampler0, aHi, 0) == texelFetch(Sampler0, bHi, 0);
+}
+
+bool cgMatch(CgFace f, ivec3 block, vec4 box, float minOverlap, int start, out int first, out vec4 matched) {
     int key = cgKey(block);
     first = cgSearch(f, start, key);
+    matched = vec4(0.0);
     vec4 tolerance = vec4(0.5) / vec4(TextureSize.xyxy);
     vec3 glo;
     vec3 ghi;
@@ -261,8 +280,11 @@ bool cgMatch(CgFace f, ivec3 block, vec4 box, float minOverlap, int start, out i
             return false;
         }
         int quad = int(texelFetch(TerrainVertexBuffer, texel + 1).y);
-        if (cgQuadGeom(quad, unpackPosition(int(pos)) - f.own, f.n, glo, ghi, ns, p0, plane, probe) && ns == f.ns && abs(glo[f.n] - f.lo[f.n]) < CG_EPS && min(ghi[f.u], box.y) - max(glo[f.u], box.x) >= minOverlap && min(ghi[f.v], box.w) - max(glo[f.v], box.z) >= minOverlap && all(lessThan(abs(cgQuadSprite(quad, p0, plane, uvPerPlane) - f.sprite), tolerance))) {
-            return true;
+        if (cgQuadGeom(quad, unpackPosition(int(pos)) - f.own, f.n, glo, ghi, ns, p0, plane, probe) && ns == f.ns && abs(glo[f.n] - f.lo[f.n]) < CG_EPS && min(ghi[f.u], box.y) - max(glo[f.u], box.x) >= minOverlap && min(ghi[f.v], box.w) - max(glo[f.v], box.z) >= minOverlap) {
+            matched = cgQuadSprite(quad, p0, plane, uvPerPlane);
+            if (cgSameGlass(matched, f.sprite, tolerance)) {
+                return true;
+            }
         }
         if (probe) {
             k += CG_PROBE_RUN - 1;
@@ -367,17 +389,18 @@ bool cgSolidBeyond(CgFace f, ivec3 block, int w, float d) {
     return beyond.x + beyond.y + beyond.z + beyond.w - base >= 3;
 }
 
-bool cgConnected(CgFace f, int a, float d, out int first) {
+bool cgConnected(CgFace f, int a, float d, out int first, out vec4 matched) {
     int w = a == 0 ? f.u : f.v;
     int e = a == 0 ? f.v : f.u;
     ivec3 block = f.block;
     block[w] += int(d);
     first = -1;
+    matched = f.sprite;
     if (!cgInSection(block)) {
         return !cgExposed(f, w, d, e) && !cgSolidBeyond(f, f.block, w, d);
     }
     vec4 box = a == 0 ? vec4(-1e9, 1e9, f.lo[e], f.hi[e]) : vec4(f.lo[e], f.hi[e], -1e9, 1e9);
-    return cgMatch(f, block, box, CG_EPS, f.index, first);
+    return cgMatch(f, block, box, CG_EPS, f.index, first, matched);
 }
 
 bool cgDiagonal(CgFace f, int au, float du, int av, float dv, int hintU, int hintV) {
@@ -405,7 +428,75 @@ bool cgDiagonal(CgFace f, int au, float du, int av, float dv, int hintU, int hin
     ivec3 stride = ivec3(1, 16, 256);
     int start = hintV >= 0 && (stride[wu] < stride[wv] || hintU < 0) ? hintV : hintU >= 0 ? hintU : f.index;
     int first;
-    return cgMatch(f, block, point.xxyy, -CG_EPS, start, first);
+    vec4 matched;
+    return cgMatch(f, block, point.xxyy, -CG_EPS, start, first, matched);
+}
+
+uint cgFindNotch(CgFace f, uint endEdges, int axis[2], float dir[2], mat2 uvPerPlane) {
+    int key = cgKey(f.block);
+    vec4 tolerance = vec4(0.5) / vec4(TextureSize.xyxy);
+    vec3 glo;
+    vec3 ghi;
+    float ns;
+    vec2 p0;
+    mat2 plane;
+    mat2 uvp;
+    bool probe;
+    int first;
+    vec4 matched;
+    for (int i = 0; i < 4; i++) {
+        if ((endEdges & (1u << uint(i))) == 0u) {
+            continue;
+        }
+        int k = i >> 1;
+        int a = axis[k];
+        float d = (i & 1) == 0 ? -dir[k] : dir[k];
+        int w = a == 0 ? f.u : f.v;
+        int b = 1 - a;
+        int e = b == 0 ? f.u : f.v;
+        ivec3 block = f.block;
+        block[w] += int(d);
+        float line = d > 0.0 ? f.hi[w] : f.lo[w];
+        for (int s = 0; s < 2; s++) {
+            float se = s == 0 ? -1.0 : 1.0;
+            float p = se > 0.0 ? f.hi[e] : f.lo[e];
+            if (p < CG_EPS || p > 1.0 - CG_EPS) {
+                continue;
+            }
+            vec2 span = vec2(0.0);
+            for (int j = 0; j < CG_MAX_SCAN && f.first + j < f.count; j++) {
+                int face = f.first + j;
+                int texel = cgFaceTexel(face);
+                if (cgBlockKey(texelFetch(TerrainVertexBuffer, texel).x) != key) {
+                    break;
+                }
+                if (face == f.index) {
+                    continue;
+                }
+                int quad = int(texelFetch(TerrainVertexBuffer, texel + 1).y);
+                if (cgQuadGeom(quad, vec3(0.0), f.n, glo, ghi, ns, p0, plane, probe) && ns == f.ns && abs(glo[f.n] - f.lo[f.n]) < CG_EPS && abs((d > 0.0 ? ghi[w] : glo[w]) - line) < CG_EPS && abs((se > 0.0 ? glo[e] : ghi[e]) - p) < CG_EPS && cgSameGlass(cgQuadSprite(quad, p0, plane, uvp), f.sprite, tolerance)) {
+                    span = vec2(glo[e], ghi[e]);
+                    break;
+                }
+                if (probe) {
+                    j += CG_PROBE_RUN - 1;
+                }
+            }
+            if (span.y - span.x < CG_EPS) {
+                continue;
+            }
+            vec4 box = a == 0 ? vec4(-1e9, 1e9, span.x, span.y) : vec4(span.x, span.y, -1e9, 1e9);
+            if (cgMatch(f, block, box, CG_EPS, f.index, first, matched)) {
+                continue;
+            }
+            int kk = 1 - k;
+            float m = uvPerPlane[b][kk];
+            float size = round((f.sprite.zw - f.sprite.xy)[kk] * float(TextureSize[kk]));
+            uint pos = uint(round((m > 0.0 ? p : 1.0 - p) * size));
+            return CG_NOTCH | (kk == 1 ? CG_NOTCH_V : 0u) | (se * m > 0.0 ? CG_NOTCH_HIGH : 0u) | (pos << CG_NOTCH_POS_SHIFT) | (uint(i) << CG_NOTCH_EDGE_SHIFT);
+        }
+    }
+    return 0u;
 }
 
 uint cgFindEdges(CgFace f, mat2 uvPerPlane) {
@@ -415,12 +506,17 @@ uint cgFindEdges(CgFace f, mat2 uvPerPlane) {
         axis[k] = abs(uvPerPlane[0][k]) >= abs(uvPerPlane[1][k]) ? 0 : 1;
         dir[k] = sign(uvPerPlane[axis[k]][k]);
     }
+    vec4 tolerance = vec4(0.5) / vec4(TextureSize.xyxy);
     uint edges = 0u;
+    uint endEdges = 0u;
     int firsts[4];
     for (int i = 0; i < 4; i++) {
         int k = i >> 1;
-        if (!cgConnected(f, axis[k], (i & 1) == 0 ? -dir[k] : dir[k], firsts[i])) {
+        vec4 matched;
+        if (!cgConnected(f, axis[k], (i & 1) == 0 ? -dir[k] : dir[k], firsts[i], matched)) {
             edges |= 1u << uint(i);
+        } else if (!all(lessThan(abs(matched - f.sprite), tolerance))) {
+            endEdges |= 1u << uint(i);
         }
     }
     for (int c = 0; c < 4; c++) {
@@ -433,7 +529,7 @@ uint cgFindEdges(CgFace f, mat2 uvPerPlane) {
             edges |= 16u << uint(c);
         }
     }
-    return edges;
+    return edges | cgFindNotch(f, endEdges, axis, dir, uvPerPlane);
 }
 
 bool cgHasCap(CgFace f, ivec3 block, float boundary, float gap, vec3 lo, vec3 hi) {

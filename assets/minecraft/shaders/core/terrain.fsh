@@ -40,8 +40,21 @@ const float ENVIRONMENTAL_BACKGROUND_BLEND_START = 0.9;
 
 vec4 cgFetch(vec2 p, ivec2 origin, ivec2 size, int ring) {
     ivec2 q = clamp(ivec2(floor(p)), ivec2(0), size - 1);
-    bvec4 strip = bvec4(q.x < ring, q.x >= size.x - ring, q.y < ring, q.y >= size.y - ring);
     bool keep = false;
+    if ((cgEdges & CG_NOTCH) != 0u) {
+        int axis = (cgEdges & CG_NOTCH_V) != 0u ? 1 : 0;
+        int pos = int((cgEdges >> CG_NOTCH_POS_SHIFT) & 0xFFFu);
+        bool high = (cgEdges & CG_NOTCH_HIGH) != 0u;
+        int edge = int(cgEdges >> CG_NOTCH_EDGE_SHIFT) & 3;
+        int start = high ? pos - ring : pos;
+        int across = q[1 - axis];
+        bool inEdge = (edge & 1) == 0 ? across < ring : across >= size[1 - axis] - ring;
+        if (inEdge && q[axis] >= start && q[axis] < start + ring) {
+            q[axis] += high ? size[axis] - pos : -pos;
+            keep = true;
+        }
+    }
+    bvec4 strip = bvec4(q.x < ring, q.x >= size.x - ring, q.y < ring, q.y >= size.y - ring);
     for (int i = 0; i < 4; i++) {
         keep = keep || (strip[i] && (cgEdges & (1u << uint(i))) != 0u) || ((cgEdges & (16u << uint(i))) != 0u && strip[i & 1] && strip[2 + (i >> 1)]);
     }

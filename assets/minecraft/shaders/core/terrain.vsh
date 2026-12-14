@@ -399,7 +399,8 @@ bool cgConnected(CgFace f, int a, float d, out int first, out vec4 matched) {
     if (!cgInSection(block)) {
         return !cgExposed(f, w, d, e) && !cgSolidBeyond(f, f.block, w, d);
     }
-    vec4 box = a == 0 ? vec4(-1e9, 1e9, f.lo[e], f.hi[e]) : vec4(f.lo[e], f.hi[e], -1e9, 1e9);
+    vec2 touch = vec2(d > 0.0 ? 1.0 : 0.0) + vec2(-2.0, 2.0) * CG_EPS;
+    vec4 box = a == 0 ? vec4(touch, f.lo[e], f.hi[e]) : vec4(f.lo[e], f.hi[e], touch);
     return cgMatch(f, block, box, CG_EPS, f.index, first, matched);
 }
 
@@ -485,7 +486,8 @@ uint cgFindNotch(CgFace f, uint endEdges, int axis[2], float dir[2], mat2 uvPerP
             if (span.y - span.x < CG_EPS) {
                 continue;
             }
-            vec4 box = a == 0 ? vec4(-1e9, 1e9, span.x, span.y) : vec4(span.x, span.y, -1e9, 1e9);
+            vec2 touch = vec2(d > 0.0 ? 1.0 : 0.0) + vec2(-2.0, 2.0) * CG_EPS;
+            vec4 box = a == 0 ? vec4(touch, span.x, span.y) : vec4(span.x, span.y, touch);
             if (cgMatch(f, block, box, CG_EPS, f.index, first, matched)) {
                 continue;
             }

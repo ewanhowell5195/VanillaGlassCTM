@@ -44,29 +44,9 @@
         "model": "minecraft:block/light_gray_stained_glass_pane_noside"
       },
       "when": {
-        "OR": [
-          {
-            "north": "false",
-            "east": "false",
-            "south": "false",
-            "west": "false"
-          },
-          {
-            "north": "false",
-            "east": "true",
-            "south": "true"
-          },
-          {
-            "north": "false",
-            "east": "true",
-            "west": "true"
-          },
-          {
-            "north": "false",
-            "south": "true",
-            "west": "true"
-          }
-        ]
+        "north": "false",
+        "east": "true",
+        "west": "true"
       }
     },
     {
@@ -74,29 +54,9 @@
         "model": "minecraft:block/light_gray_stained_glass_pane_noside_alt"
       },
       "when": {
-        "OR": [
-          {
-            "east": "false",
-            "north": "false",
-            "south": "false",
-            "west": "false"
-          },
-          {
-            "east": "false",
-            "north": "true",
-            "south": "true"
-          },
-          {
-            "east": "false",
-            "north": "true",
-            "west": "true"
-          },
-          {
-            "east": "false",
-            "south": "true",
-            "west": "true"
-          }
-        ]
+        "east": "false",
+        "north": "true",
+        "south": "true"
       }
     },
     {
@@ -105,29 +65,9 @@
         "y": 90
       },
       "when": {
-        "OR": [
-          {
-            "south": "false",
-            "north": "false",
-            "east": "false",
-            "west": "false"
-          },
-          {
-            "south": "false",
-            "north": "true",
-            "east": "true"
-          },
-          {
-            "south": "false",
-            "north": "true",
-            "west": "true"
-          },
-          {
-            "south": "false",
-            "east": "true",
-            "west": "true"
-          }
-        ]
+        "south": "false",
+        "east": "true",
+        "west": "true"
       }
     },
     {
@@ -136,29 +76,67 @@
         "y": 270
       },
       "when": {
-        "OR": [
-          {
-            "west": "false",
-            "north": "false",
-            "east": "false",
-            "south": "false"
-          },
-          {
-            "west": "false",
-            "north": "true",
-            "east": "true"
-          },
-          {
-            "west": "false",
-            "north": "true",
-            "south": "true"
-          },
-          {
-            "west": "false",
-            "east": "true",
-            "south": "true"
-          }
-        ]
+        "west": "false",
+        "north": "true",
+        "south": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "minecraft:block/light_gray_stained_glass_pane_corner"
+      },
+      "when": {
+        "north": "true",
+        "east": "true",
+        "south": "false",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "minecraft:block/light_gray_stained_glass_pane_corner",
+        "y": 90
+      },
+      "when": {
+        "north": "false",
+        "east": "true",
+        "south": "true",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "minecraft:block/light_gray_stained_glass_pane_corner",
+        "y": 180
+      },
+      "when": {
+        "north": "false",
+        "east": "false",
+        "south": "true",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "minecraft:block/light_gray_stained_glass_pane_corner",
+        "y": 270
+      },
+      "when": {
+        "north": "true",
+        "east": "false",
+        "south": "false",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "minecraft:block/light_gray_stained_glass_pane_pillar"
+      },
+      "when": {
+        "north": "false",
+        "east": "false",
+        "south": "false",
+        "west": "false"
       }
     },
     {

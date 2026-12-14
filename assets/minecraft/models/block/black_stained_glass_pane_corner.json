@@ -1,0 +1,13 @@
+{
+  "parent": "minecraft:block/template_glass_pane_corner",
+  "textures": {
+    "left": {
+      "force_translucent": true,
+      "sprite": "minecraft:block/black_stained_glass_pane_end_left"
+    },
+    "right": {
+      "force_translucent": true,
+      "sprite": "minecraft:block/black_stained_glass_pane_end_right"
+    }
+  }
+}

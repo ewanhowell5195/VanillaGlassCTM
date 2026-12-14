@@ -1,0 +1,185 @@
+{
+  "textures": {
+    "particle": "#pane",
+    "probe": {
+      "force_translucent": true,
+      "sprite": "minecraft:block/connected_glass_probe"
+    }
+  },
+  "elements": [
+    {
+      "from": [
+        7,
+        0,
+        7
+      ],
+      "to": [
+        9,
+        16,
+        9
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            7,
+            7,
+            9,
+            9
+          ],
+          "texture": "#edge",
+          "cullface": "down"
+        },
+        "up": {
+          "uv": [
+            7,
+            7,
+            9,
+            9
+          ],
+          "texture": "#edge",
+          "cullface": "up"
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        0.01,
+        7
+      ],
+      "to": [
+        9,
+        15.99,
+        9
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            7,
+            7,
+            9,
+            9
+          ],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [
+            7,
+            7,
+            9,
+            9
+          ],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "from": [
+        0.01,
+        0,
+        0.01
+      ],
+      "to": [
+        15.99,
+        0,
+        15.99
+      ],
+      "shade_direction_override": "north",
+      "faces": {
+        "down": {
+          "texture": "#probe"
+        }
+      }
+    },
+    {
+      "from": [
+        0.01,
+        16,
+        0.01
+      ],
+      "to": [
+        15.99,
+        16,
+        15.99
+      ],
+      "shade_direction_override": "north",
+      "faces": {
+        "up": {
+          "texture": "#probe"
+        }
+      }
+    },
+    {
+      "from": [
+        0.01,
+        0.01,
+        0
+      ],
+      "to": [
+        15.99,
+        15.99,
+        0
+      ],
+      "shade_direction_override": "north",
+      "faces": {
+        "north": {
+          "texture": "#probe"
+        }
+      }
+    },
+    {
+      "from": [
+        0.01,
+        0.01,
+        16
+      ],
+      "to": [
+        15.99,
+        15.99,
+        16
+      ],
+      "shade_direction_override": "north",
+      "faces": {
+        "south": {
+          "texture": "#probe"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0.01,
+        0.01
+      ],
+      "to": [
+        0,
+        15.99,
+        15.99
+      ],
+      "shade_direction_override": "north",
+      "faces": {
+        "west": {
+          "texture": "#probe"
+        }
+      }
+    },
+    {
+      "from": [
+        16,
+        0.01,
+        0.01
+      ],
+      "to": [
+        16,
+        15.99,
+        15.99
+      ],
+      "shade_direction_override": "north",
+      "faces": {
+        "east": {
+          "texture": "#probe"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,157 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "down": {
+          "texture": "#down",
+          "cullface": "down"
+        },
+        "up": {
+          "texture": "#up",
+          "cullface": "up"
+        },
+        "north": {
+          "texture": "#north",
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#south",
+          "cullface": "south"
+        },
+        "west": {
+          "texture": "#west",
+          "cullface": "west"
+        },
+        "east": {
+          "texture": "#east",
+          "cullface": "east"
+        }
+      }
+    },
+    {
+      "from": [
+        0.01,
+        8,
+        0.01
+      ],
+      "to": [
+        15.99,
+        8,
+        15.99
+      ],
+      "shade_direction_override": "north",
+      "faces": {
+        "down": {
+          "texture": "#probe"
+        }
+      }
+    },
+    {
+      "from": [
+        0.01,
+        8,
+        0.01
+      ],
+      "to": [
+        15.99,
+        8,
+        15.99
+      ],
+      "shade_direction_override": "north",
+      "faces": {
+        "up": {
+          "texture": "#probe"
+        }
+      }
+    },
+    {
+      "from": [
+        0.01,
+        0.01,
+        8
+      ],
+      "to": [
+        15.99,
+        15.99,
+        8
+      ],
+      "shade_direction_override": "north",
+      "faces": {
+        "north": {
+          "texture": "#probe"
+        }
+      }
+    },
+    {
+      "from": [
+        0.01,
+        0.01,
+        8
+      ],
+      "to": [
+        15.99,
+        15.99,
+        8
+      ],
+      "shade_direction_override": "north",
+      "faces": {
+        "south": {
+          "texture": "#probe"
+        }
+      }
+    },
+    {
+      "from": [
+        8,
+        0.01,
+        0.01
+      ],
+      "to": [
+        8,
+        15.99,
+        15.99
+      ],
+      "shade_direction_override": "north",
+      "faces": {
+        "west": {
+          "texture": "#probe"
+        }
+      }
+    },
+    {
+      "from": [
+        8,
+        0.01,
+        0.01
+      ],
+      "to": [
+        8,
+        15.99,
+        15.99
+      ],
+      "shade_direction_override": "north",
+      "faces": {
+        "east": {
+          "texture": "#probe"
+        }
+      }
+    }
+  ],
+  "textures": {
+    "probe": {
+      "force_translucent": true,
+      "sprite": "minecraft:block/connected_glass_probe"
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/connected_glass",
+  "textures": {
+    "all": {
+      "force_translucent": true,
+      "sprite": "minecraft:block/cyan_stained_glass"
+    }
+  }
+}

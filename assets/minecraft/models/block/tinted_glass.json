@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/connected_glass",
+  "textures": {
+    "all": "minecraft:block/tinted_glass"
+  }
+}
